@@ -1,0 +1,244 @@
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-zinc-900 mb-8">Finalizar Compra</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <!-- Formulario -->
+    <form [formGroup]="form" class="lg:col-span-2 space-y-6">
+    @if (!reviewMode()) {
+
+      <!-- Información de Orden -->
+      <section class="bg-white border border-zinc-100 rounded-3xl p-6">
+        <h2 class="text-lg font-bold text-zinc-900 mb-4">Información de Envío</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-zinc-700 mb-1">Nombre</label>
+            <input type="text" formControlName="firstName" class="w-full rounded-xl border border-zinc-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            @if (form.get('firstName')?.invalid && form.get('firstName')?.touched) {
+              <p class="text-xs text-red-500 mt-1">Ingresa un nombre válido (mínimo 2 caracteres).</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-zinc-700 mb-1">Apellido</label>
+            <input type="text" formControlName="lastName" class="w-full rounded-xl border border-zinc-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            @if (form.get('lastName')?.invalid && form.get('lastName')?.touched) {
+              <p class="text-xs text-red-500 mt-1">Ingresa un apellido válido (mínimo 2 caracteres).</p>
+            }
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-medium text-zinc-700 mb-1">Dirección</label>
+            <input type="text" formControlName="address" class="w-full rounded-xl border border-zinc-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            @if (form.get('address')?.invalid && form.get('address')?.touched) {
+              <p class="text-xs text-red-500 mt-1">Ingresa una dirección válida (mínimo 5 caracteres).</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-zinc-700 mb-1">Ciudad</label>
+            <select formControlName="city" class="w-full rounded-xl border border-zinc-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              @for (c of cities; track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-zinc-700 mb-1">Código Postal</label>
+            <input type="text" formControlName="postalCode" class="w-full rounded-xl border border-zinc-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            @if (form.get('postalCode')?.invalid && form.get('postalCode')?.touched) {
+              <p class="text-xs text-red-500 mt-1">Ingresa un código postal válido (mínimo 3 caracteres).</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-zinc-700 mb-1">País</label>
+            <select formControlName="country" class="w-full rounded-xl border border-zinc-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              @for (c of countries; track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-zinc-700 mb-1">Estado</label>
+            <select formControlName="state" class="w-full rounded-xl border border-zinc-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              @for (s of states; track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Método de Envío -->
+      <section class="bg-white border border-zinc-100 rounded-3xl p-6">
+        <h2 class="text-lg font-bold text-zinc-900 mb-4">Método de Envío</h2>
+        <div class="space-y-3">
+          <label
+            class="flex items-center justify-between p-4 border rounded-xl cursor-pointer transition-colors"
+            [class.border-amber-400]="shippingMethod() === 'free'"
+            [class.border-zinc-200]="shippingMethod() !== 'free'"
+          >
+            <div class="flex items-center gap-3">
+              <input type="radio" name="shippingMethod" [checked]="shippingMethod() === 'free'" (change)="setShippingMethod('free')" />
+              <span class="font-medium text-zinc-800">Envío Gratis</span>
+            </div>
+            <span class="font-semibold text-zinc-900">S/. 0.00</span>
+          </label>
+
+          <label
+            class="flex items-center justify-between p-4 border rounded-xl cursor-pointer transition-colors"
+            [class.border-amber-400]="shippingMethod() === 'fixed'"
+            [class.border-zinc-200]="shippingMethod() !== 'fixed'"
+          >
+            <div class="flex items-center gap-3">
+              <input type="radio" name="shippingMethod" [checked]="shippingMethod() === 'fixed'" (change)="setShippingMethod('fixed')" />
+              <span class="font-medium text-zinc-800">Tarifa Fija</span>
+            </div>
+            <span class="font-semibold text-zinc-900">S/. 5.00</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Método de Pago -->
+      <section class="bg-white border border-zinc-100 rounded-3xl p-6">
+        <h2 class="text-lg font-bold text-zinc-900 mb-4">Método de Pago</h2>
+        <div class="space-y-3">
+          <label
+            class="flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-colors"
+            [class.border-amber-400]="paymentMethod() === 'delivery'"
+            [class.border-zinc-200]="paymentMethod() !== 'delivery'"
+          >
+            <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'delivery'" (change)="setPaymentMethod('delivery')" />
+            <span class="font-medium text-zinc-800">Delivery</span>
+          </label>
+
+          <label
+            class="flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-colors"
+            [class.border-amber-400]="paymentMethod() === 'yape'"
+            [class.border-zinc-200]="paymentMethod() !== 'yape'"
+          >
+            <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'yape'" (change)="setPaymentMethod('yape')" />
+            <span class="font-medium text-zinc-800">Yape</span>
+          </label>
+
+          <label
+            class="flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-colors"
+            [class.border-amber-400]="paymentMethod() === 'transfer'"
+            [class.border-zinc-200]="paymentMethod() !== 'transfer'"
+          >
+            <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'transfer'" (change)="setPaymentMethod('transfer')" />
+            <span class="font-medium text-zinc-800">Transferencia de Banco</span>
+          </label>
+        </div>
+      </section>
+
+      <button type="button" (click)="onReviewOrder()" class="btn-primary w-full">
+        Confirmar Compra
+      </button>
+
+    } @else {
+
+      <!-- Revisión del Pedido -->
+      <section class="bg-white border border-zinc-100 rounded-3xl p-6">
+        <h2 class="text-lg font-bold text-zinc-900 mb-4">Revisa tu Pedido</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-4 text-sm mb-6">
+          <div>
+            <span class="text-zinc-400">Nombre</span>
+            <p class="font-medium text-zinc-900">{{ form.value.firstName }} {{ form.value.lastName }}</p>
+          </div>
+          <div>
+            <span class="text-zinc-400">Código Postal</span>
+            <p class="font-medium text-zinc-900">{{ form.value.postalCode }}</p>
+          </div>
+          <div class="sm:col-span-2">
+            <span class="text-zinc-400">Dirección</span>
+            <p class="font-medium text-zinc-900">{{ form.value.address }}, {{ form.value.city }}, {{ form.value.state }}, {{ form.value.country }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-zinc-100 pt-4">
+          <div>
+            <span class="text-xs text-zinc-400 uppercase tracking-wider">Método de Envío</span>
+            <p class="font-semibold text-zinc-900">{{ shippingLabels[shippingMethod()] }}</p>
+          </div>
+          <div>
+            <span class="text-xs text-zinc-400 uppercase tracking-wider">Método de Pago</span>
+            <p class="font-semibold text-zinc-900">{{ paymentLabels[paymentMethod()] }}</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          type="button"
+          (click)="onEditOrder()"
+          [disabled]="status() === 'submitting'"
+          class="btn-outline flex-1"
+        >
+          Editar Datos
+        </button>
+        <button
+          type="button"
+          (click)="onConfirmPayment()"
+          [disabled]="status() === 'submitting'"
+          class="btn-primary flex-1"
+        >
+          @if (status() === 'submitting') {
+            Procesando pago...
+          } @else {
+            Proceder con el Pago
+          }
+        </button>
+      </div>
+
+    }
+    </form>
+
+    <!-- Resumen del Carrito -->
+    <aside class="bg-white border border-zinc-100 rounded-3xl p-6 lg:sticky lg:top-24">
+      <h2 class="text-lg font-bold text-zinc-900 mb-4">Resumen del Pedido</h2>
+
+      <div class="space-y-3 mb-4 max-h-64 overflow-y-auto custom-scrollbar">
+        @for (item of cartService.cartItems(); track item.product.id) {
+          <div class="flex justify-between gap-2 text-sm">
+            <span class="text-zinc-600 truncate">{{ item.product.name }} <span class="text-zinc-400">x{{ item.quantity }}</span></span>
+            <span class="font-medium text-zinc-900 flex-shrink-0">S/. {{ (item.product.price * item.quantity).toFixed(2) }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="border-t border-zinc-100 pt-4 space-y-2 text-sm">
+        <div class="flex justify-between text-zinc-600">
+          <span>Subtotal</span>
+          <span>S/. {{ cartService.subtotal().toFixed(2) }}</span>
+        </div>
+        <div class="flex justify-between text-zinc-600">
+          <span>Envío</span>
+          <span>S/. {{ shippingCost().toFixed(2) }}</span>
+        </div>
+        <div class="flex justify-between text-lg font-bold text-zinc-900 pt-2 border-t border-zinc-100">
+          <span>Total</span>
+          <span>S/. {{ (cartService.subtotal() + shippingCost()).toFixed(2) }}</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Modal de Confirmación -->
+@if (status() === 'success') {
+  <div class="modal-backdrop opacity-100" role="presentation"></div>
+  <div class="modal-container opacity-100 p-8 text-center">
+    <div class="mx-auto mb-4 h-16 w-16 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+      </svg>
+    </div>
+    <h2 class="text-2xl font-bold text-zinc-900 mb-2">Compra Exitosa</h2>
+    <p class="text-zinc-500 mb-6">Tu orden {{ order()?.id }} fue generada correctamente.</p>
+    <button (click)="onCloseSuccessModal()" class="btn-primary w-full">Volver a la Tienda</button>
+  </div>
+}

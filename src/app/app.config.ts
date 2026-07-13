@@ -1,11 +1,19 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 import { routes } from './app.routes';
+import { checkoutReducer } from './store/checkout/checkout.reducer';
+import { CheckoutEffects } from './store/checkout/checkout.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
+    provideRouter(routes),
+    provideStore({ checkout: checkoutReducer }),
+    provideEffects(CheckoutEffects),
+    provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() })
   ]
 };

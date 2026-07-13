@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { CartService, CartItem } from '../../services/cart.service';
 
 @Component({
@@ -10,11 +11,10 @@ import { CartService, CartItem } from '../../services/cart.service';
 })
 export class CartDrawerComponent {
   protected readonly cartService = inject(CartService);
+  private readonly router = inject(Router);
 
   protected couponInput = signal<string>('');
   protected couponError = signal<string | null>(null);
-  protected isCheckingOut = signal<boolean>(false);
-  protected showSuccessToast = signal<boolean>(false);
 
   protected onApplyCoupon() {
     const code = this.couponInput().trim().toUpperCase();
@@ -33,17 +33,7 @@ export class CartDrawerComponent {
   protected onCheckout() {
     if (this.cartService.cartItems().length === 0) return;
 
-    this.isCheckingOut.set(true);
-
-    // Simular procesamiento del pago
-    setTimeout(() => {
-      this.isCheckingOut.set(false);
-      this.cartService.clearCart();
-      this.cartService.closeCart();
-      
-      // Mostrar toast de éxito
-      this.showSuccessToast.set(true);
-      setTimeout(() => this.showSuccessToast.set(false), 5000);
-    }, 1800);
+    this.cartService.closeCart();
+    this.router.navigate(['/checkout']);
   }
 }
